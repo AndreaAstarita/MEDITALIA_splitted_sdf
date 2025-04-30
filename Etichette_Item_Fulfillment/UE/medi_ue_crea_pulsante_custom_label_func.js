@@ -294,7 +294,9 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                         // ciascun elemento è composto dall'alias e dall'oggetto vero e proprio
                         arrayElementsHead.push({
                             obj: {
-                                logo: pathLogo
+                                logo: pathLogo,
+                                checked: flagChecked,
+                                unchecked: flagUnChecked
                             },
                             alias: 'testata'
                         });

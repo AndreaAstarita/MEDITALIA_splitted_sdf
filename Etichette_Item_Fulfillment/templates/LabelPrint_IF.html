@@ -1,0 +1,121 @@
+<?xml version="1.0"?>
+<!DOCTYPE pdf PUBLIC "-//big.faceless.org//report" "report-1.1.dtd">
+<pdf>
+
+	<head>
+		<link name="NotoSans" type="font" subtype="truetype" src="${nsfont.NotoSans_Regular}"
+			src-bold="${nsfont.NotoSans_Bold}" src-italic="${nsfont.NotoSans_Italic}"
+			src-bolditalic="${nsfont.NotoSans_BoldItalic}" bytes="2" />
+		<#if .locale=="zh_CN">
+			<link name="NotoSansCJKsc" type="font" subtype="opentype" src="${nsfont.NotoSansCJKsc_Regular}"
+				src-bold="${nsfont.NotoSansCJKsc_Bold}" bytes="2" />
+			<#elseif .locale=="zh_TW">
+				<link name="NotoSansCJKtc" type="font" subtype="opentype" src="${nsfont.NotoSansCJKtc_Regular}"
+					src-bold="${nsfont.NotoSansCJKtc_Bold}" bytes="2" />
+				<#elseif .locale=="ja_JP">
+					<link name="NotoSansCJKjp" type="font" subtype="opentype" src="${nsfont.NotoSansCJKjp_Regular}"
+						src-bold="${nsfont.NotoSansCJKjp_Bold}" bytes="2" />
+					<#elseif .locale=="ko_KR">
+						<link name="NotoSansCJKkr" type="font" subtype="opentype" src="${nsfont.NotoSansCJKkr_Regular}"
+							src-bold="${nsfont.NotoSansCJKkr_Bold}" bytes="2" />
+						<#elseif .locale=="th_TH">
+							<link name="NotoSansThai" type="font" subtype="opentype"
+								src="${nsfont.NotoSansThai_Regular}" src-bold="${nsfont.NotoSansThai_Bold}" bytes="2" />
+		</#if>
+		<style>
+			table {
+				font-size: 13pt;
+				margin-top: 10px;
+				table-layout: fixed;
+				page-break-inside: avoid;
+				font-family: 'Courier New', Courier, monospace;
+				font-weight: bold;
+				border: 1px solid black;
+				/* Added thin border */
+				border-collapse: collapse;
+				/* Ensure border collapses */
+			}
+
+			/* td p { align:left } */
+			.flex {
+				display: flex;
+				justify-content: space-between;
+				flex-wrap: nowrap;
+			}
+
+			span {
+				/* border:1px solid; */
+				padding: 0 0.01in 0 0.01in;
+			}
+
+			table {
+				width: 100%
+			}
+		</style>
+	</head>
+
+	<body padding="0.05in 0.05in 0.05in 0.05in" size="150mm 100mm">
+		<!-- Test 1 -->
+		<#list record.items as label>
+			<#if item_index==0></#if>
+			<!-- Se è un memberof è popolato e quindi l'item è un kit devo spostare la tabella più a sinistra, altrimenti il codice a barre non ci sta.-->
+			<table style="border-collapse: collapse;"> <!-- padding-top:-0.05in; -->
+				<tr align='left'>
+					<td colspan='2' style="font-size: 7pt; display: flex; align-items: center;">
+						<@filecabinet nstype="image" style="float: left; max-width: 100px; width: 100%; height: 100%;"
+							src="${testata.logo}" />
+					</td>
+					<td colspan='2'><span style="font-family: Arial, sans-serif; font-size: 10pt;">DATA<br />INGRESSO:</span>
+						<span style="font-size: 10pt;">${label.dataIngresso}</span>
+					</td>
+					<td colspan='1' align='left'>
+						<span style="font-family: Arial, sans-serif; font-size: 12pt;"><b>N. ${label.n}/${label.totaleColli}</b></span>
+					</td>
+				</tr>
+				<tr align='left' style="line-height: 13;">
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>DESCR:</b></span> ${label.descr}
+					</td>
+				</tr>
+				<tr align='left' style="line-height: 13;">
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>COD:</b></span> ${label.cod}
+					</td>
+				</tr>
+				<tr align='left' style="line-height: 13;">
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>COD QUINCE:</b></span> ${label.codErydel}
+					</td>
+				</tr>
+				<tr align='left' style="line-height: 13;">
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>FORN:</b></span> ${label.forn}
+					</td>
+				</tr>
+				<tr align='left' style="line-height: 13;">
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>LOT/SN:</b></span> ${label.lotSN}
+					</td>
+				</tr>
+				<tr align='left' style="line-height: 13;">
+					<td colspan='3'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>QTA LOT:</b></span> ${label.lotQuantity}
+					</td>
+					<td colspan='2' align='right'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>TOT COLLI:</b></span> ${label.totaleColli}
+					</td>
+				</tr>
+				<tr align='left' style="line-height: 13;">
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>QTA COLLO:</b></span>
+					</td>
+				</tr>
+				<tr align='left' style="line-height: 13;">
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>SCADENZA:</b></span> ${label.scadenza}
+					</td>
+				</tr>
+			</table>
+		</#list>
+	</body>
+</pdf>

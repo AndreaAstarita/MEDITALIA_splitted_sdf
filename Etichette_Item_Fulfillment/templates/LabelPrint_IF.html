@@ -59,67 +59,222 @@
 		<p style="font-family: 'DejaVu Sans', Arial, sans-serif;">&#x2610;</p> -->
 		<!-- Test 1 -->
 		<#list record.items as label>
-			<#if item_index==0></#if>
+		<#assign itemsCount = record.items?size>
+			<#if label_index==0></#if>
 			<!-- Se è un memberof è popolato e quindi l'item è un kit devo spostare la tabella più a sinistra, altrimenti il codice a barre non ci sta.-->
-			<table style="border-collapse: collapse;"> <!-- padding-top:-0.05in; -->
-				<tr align='left'>
+			<!-- <table style="border-collapse: collapse; border: 0.5mm solid black;">
+				<tr align='center'>
 					<td colspan='4' align='center' style="font-size: 7pt; display: flex; align-items: center;">
 						<@filecabinet nstype="image" style="float: left; max-width: 100px; width: 100%; height: 100%;"
-							src="${testata.logo}" /><br />
+							src="${testata.logo}" /><br /><br />
+						
+					</td>
+				</tr>
+				<tr align='center'>
+					<td colspan='4' align='center' style="font-size: 7pt; display: flex; align-items: center;">
 						<span style="font-family: Arial, sans-serif; font-size: 8px;">${label.xxnsstampaetichette}</span>
 					</td>
 				</tr>
-				<!-- <tr>
-					<td colspan='2'><span style="font-family: Arial, sans-serif; font-size: 10pt;"></span>
-						<span style="font-size: 10pt;">${label.shippingAddress}</span>
+				<tr align='center'>
+					<td colspan='2' align='left' >
+						<span style="font-family: Arial, sans-serif; font-size: 8px;"></span>
 					</td>
 					<td colspan='2' align='left'>
-						<span style="font-family: Arial, sans-serif; font-size: 12pt;"><b></b></span>
-					</td>
-				</tr> -->
-				<!-- <tr align='left' style="line-height: 13;">
-					<td colspan='5'>
-						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>DESCR:</b></span> ${label.descr}
+						<span style="font-family: Arial, sans-serif; font-size: 8px;">${label.shippingAddress}</span>
 					</td>
 				</tr>
-				<tr align='left' style="line-height: 13;">
-					<td colspan='5'>
-						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>COD:</b></span> ${label.cod}
+				<tr>
+					<td colspan='4' align='center' >
+						<span style="font-family: Arial, sans-serif; font-size: 8px;"></span>
+					</td>
+					<td colspan='4' align='center'>
+						<span style="font-family: Arial, sans-serif; font-size: 8px;"></span>
+					</td>
+					<td colspan='4' align='center'>
+						<span style="font-family: Arial, sans-serif; font-size: 8px;"></span>
+					</td>
+					<td colspan='4' align='center'>
+						<span style="font-family: Arial, sans-serif; font-size: 8px;"></span>
 					</td>
 				</tr>
-				<tr align='left' style="line-height: 13;">
-					<td colspan='5'>
-						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>COD QUINCE:</b></span> ${label.codErydel}
+			</table> -->
+			<table style="width: 100%; border-collapse: collapse; margin: 3px;">
+				<!-- Prima riga: una colonna sola, centrata -->
+				<tr>
+					<td align='center' colspan='4'>
+						<@filecabinet nstype="image" style="float: left; max-width: 100px; width: 100%; height: 100%;"
+							src="${testata.logo}" />
 					</td>
 				</tr>
-				<tr align='left' style="line-height: 13;">
-					<td colspan='5'>
-						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>FORN:</b></span> ${label.forn}
+				<!-- Seconda riga: una colonna sola, centrata -->
+				<tr>
+					<td align='center' colspan='4'>
+						<span
+							style="font-family: Arial, sans-serif; font-size: 8px;">${label.xxnsstampaetichette}</span>
 					</td>
 				</tr>
-				<tr align='left' style="line-height: 13;">
-					<td colspan='5'>
-						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>LOT/SN:</b></span> ${label.lotSN}
+				<!-- Terza riga: due colonne orientate a sinistra -->
+				<tr>
+					<td align='left' colspan='2'>
+						<!-- <p>${label.listaEtichettes}</p> -->
+						<table style="width: 100%; border: none;">
+							<tr>
+								<td align="right"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">FATTURA</td>
+								<td align="center"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									<#if label.listaEtichettes=='FATTURA'>
+										<@filecabinet nstype="image"
+											style="float: left;  width: 5%; height: 5%;"
+											src="${testata.checked}" />
+										<#else>
+											<@filecabinet nstype="image"
+												style="float: left;  width: 5%; height: 5%;"
+												src="${testata.unchecked}" />
+									</#if>
+								</td>
+								<td align="left"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">INVOICE</td>
+							</tr>
+							<tr>
+								<td align="right"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">BOLLA</td>
+								<td align="center"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									<#if label.listaEtichettes=='BOLLA'>
+										<@filecabinet nstype="image"
+											style="float: left;  width: 5%; height: 5%;"
+											src="${testata.checked}" />
+										<#else>
+											<@filecabinet nstype="image"
+												style="float: left;  width: 5%; height: 5%;"
+												src="${testata.unchecked}" />
+									</#if>
+								</td>
+								<td align="left"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">PACKING LIST
+								</td>
+							</tr>
+							<tr>
+								<td align="right"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">PRESIDI
+									CHIRURGICI</td>
+								<td align="center"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									<#if label.listaEtichettes=='PRESIDI CHIRURGICI'>
+										<@filecabinet nstype="image"
+											style="float: left;  width: 5%; height: 5%;"
+											src="${testata.checked}" />
+										<#else>
+											<@filecabinet nstype="image"
+												style="float: left;  width: 5%; height: 5%;"
+												src="${testata.unchecked}" />
+									</#if>
+								</td>
+								<td align="left"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">SURGICAL
+									INSTRUMENTS</td>
+							</tr>
+							<tr>
+								<td align="right"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">CATALOGHI</td>
+								<td align="center"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									<#if label.listaEtichettes=='CATALOGHI'>
+										<@filecabinet nstype="image"
+											style="float: left;  width: 5%; height: 5%;"
+											src="${testata.checked}" />
+										<#else>
+											<@filecabinet nstype="image"
+												style="float: left;  width: 5%; height: 5%;"
+												src="${testata.unchecked}" />
+									</#if>
+								</td>
+								<td align="left"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">CATALOGUES
+								</td>
+							</tr>
+							<tr>
+								<td align="right"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									CORRISPONDENZA</td>
+								<td align="center"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									<#if label.listaEtichettes=='CORRISPONDENZA'>
+										<@filecabinet nstype="image"
+											style="float: left;  width: 5%; height: 5%;"
+											src="${testata.checked}" />
+										<#else>
+											<@filecabinet nstype="image"
+												style="float: left;  width: 5%; height: 5%;"
+												src="${testata.unchecked}" />
+									</#if>
+								</td>
+								<td align="left"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">CORRISPONDENCE
+								</td>
+							</tr>
+							<tr>
+								<td align="right"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									CAMPIONATURA</td>
+								<td align="center"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									<#if label.listaEtichettes=='CAMPIONATURA'>
+										<@filecabinet nstype="image"
+											style="float: left;  width: 5%; height: 5%;"
+											src="${testata.checked}" />
+										<#else>
+											<@filecabinet nstype="image"
+												style="float: left;  width: 5%; height: 5%;"
+												src="${testata.unchecked}" />
+									</#if>
+								</td>
+								<td align="left"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">FREE SAMPLES
+								</td>
+							</tr>
+							<tr>
+								<td align="right"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									<hr style="width: 10mm; margin: auto;">
+									</hr>
+								</td>
+								<td align="center"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									<@filecabinet nstype="image"
+										style="float: left;  width: 5%; height: 5%;"
+										src="${testata.unchecked}" />
+								</td>
+								<td align="left"
+									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									<hr style="width: 10mm; margin: auto;">
+									</hr>
+								</td>
+							</tr>
+							<!-- ${testata.logo} -->
+						</table>
+					</td>
+					<td align='left' colspan='2'>
+						<span
+							style="font-family: Arial, sans-serif; font-size: 8px;">SPETT.LE<br />${label.shippingAddress}</span>
 					</td>
 				</tr>
-				<tr align='left' style="line-height: 13;">
-					<td colspan='3'>
-						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>QTA LOT:</b></span> ${label.lotQuantity}
+				<!-- Quarta riga: quattro colonne con bordi -->
+				<tr>
+					<td style="text-align: center; font-size: 10px; border: 1px solid black;">
+						<span style="font-family: Arial, sans-serif; font-size: 8px;">Contrassegno / COD<br />${label.contrassegno}</span>
 					</td>
-					<td colspan='2' align='right'>
-						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>TOT COLLI:</b></span> ${label.totaleColli}
+					<td style="text-align: center; font-size: 10px; border: 1px solid black;">
+						<span style="font-family: Arial, sans-serif; font-size: 8px;">Assicurato/insurance<br />${label.assicurato}</span>
+					</td>
+					<td style="text-align: center; font-size: 10px; border: 1px solid black;">
+						<span style="font-family: Arial, sans-serif; font-size: 8px;">N. BOXES<br />${label_index} / ${itemsCount}</span>
+					</td>
+					<td style="text-align: center; font-size: 10px; border: 1px solid black;">
+						<span style="font-family: Arial, sans-serif; font-size: 8px;">PORTO<br />${label.porto}</span>
 					</td>
 				</tr>
-				<tr align='left' style="line-height: 13;">
-					<td colspan='5'>
-						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>QTA COLLO:</b></span>
-					</td>
-				</tr>
-				<tr align='left' style="line-height: 13;">
-					<td colspan='5'>
-						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>SCADENZA:</b></span> ${label.scadenza}
-					</td>
-				</tr> -->
 			</table>
 		</#list>
 	</body>

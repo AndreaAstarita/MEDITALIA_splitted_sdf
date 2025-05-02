@@ -328,7 +328,8 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
 
 
                 // Richiamo la funzione
-                var idPdf = creaEtichette(SS_MODULE, idRec, templateName, searchItems, arrSSCustomLabels, customLabelLoop, folderPDF, folderTemplate, indirizzoLogo)
+                var idPdf = creaEtichette(SS_MODULE, idRec, templateName, searchItems, arrSSCustomLabels, customLabelLoop, folderPDF, folderTemplate, indirizzoLogo, flagChecked, flagUnChecked);
+                log.debug('idPdf:', idPdf);
 
                 // ------------------- TIPOLOGIA DI TEMPLATE ------------------------- //
                 // var tipoEtichetta = scriptContext.newRecord.getValue({

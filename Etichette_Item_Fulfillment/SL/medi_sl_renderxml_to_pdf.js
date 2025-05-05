@@ -58,7 +58,7 @@ define(['N/file', 'N/render', 'N/xml', 'N/log'], function (file, render, xml, lo
                 })[0];
                 log.debug('XML Body', bodyNode);
                 var bodyContent = bodyNode.textContent;
-                if(bodyContent === "\n\t\t\n\t") {
+                if (!bodyContent.trim()) {
                     throw {
                         name: 'NO_LABELS',
                         message: 'Non sono state richieste etichette.'

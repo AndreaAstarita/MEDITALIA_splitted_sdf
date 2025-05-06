@@ -117,9 +117,9 @@
 						<table style="width: 100%; border: none;">
 							<tr>
 								<td align="right"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">FATTURA</td>
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">FATTURA</td>
 								<td align="center"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 									<#if label.listaEtichettes=='FATTURA' || label.listaEtichettes=='INVOICE'>
 										<@filecabinet nstype="image"
 											style="float: left;  width: 5%; height: 5%;"
@@ -131,13 +131,13 @@
 									</#if>
 								</td>
 								<td align="left"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">INVOICE</td>
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">INVOICE</td>
 							</tr>
 							<tr>
 								<td align="right"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">BOLLA</td>
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">BOLLA</td>
 								<td align="center"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 									<#if label.listaEtichettes=='BOLLA' || label.listaEtichettes=='PACKING LIST'>
 										<@filecabinet nstype="image"
 											style="float: left;  width: 5%; height: 5%;"
@@ -149,15 +149,15 @@
 									</#if>
 								</td>
 								<td align="left"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">PACKING LIST
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">PACKING LIST
 								</td>
 							</tr>
 							<tr>
 								<td align="right"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">PRESIDI
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">PRESIDI
 									CHIRURGICI</td>
 								<td align="center"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 									<#if label.listaEtichettes=='PRESIDI CHIRURGICI' || label.listaEtichettes=='SURGICAL INSTRUMENTS'>
 										<@filecabinet nstype="image"
 											style="float: left;  width: 5%; height: 5%;"
@@ -169,14 +169,14 @@
 									</#if>
 								</td>
 								<td align="left"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">SURGICAL
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">SURGICAL
 									INSTRUMENTS</td>
 							</tr>
 							<tr>
 								<td align="right"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">CATALOGHI</td>
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">CATALOGHI</td>
 								<td align="center"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 									<#if label.listaEtichettes=='CATALOGHI' || label.listaEtichettes=='CATALOGUES'>
 										<@filecabinet nstype="image"
 											style="float: left;  width: 5%; height: 5%;"
@@ -188,15 +188,15 @@
 									</#if>
 								</td>
 								<td align="left"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">CATALOGUES
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">CATALOGUES
 								</td>
 							</tr>
 							<tr>
 								<td align="right"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 									CORRISPONDENZA</td>
 								<td align="center"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 									<#if label.listaEtichettes=='CORRISPONDENZA' || label.listaEtichettes=='CORRISPONDENCE'>
 										<@filecabinet nstype="image"
 											style="float: left;  width: 5%; height: 5%;"
@@ -208,15 +208,15 @@
 									</#if>
 								</td>
 								<td align="left"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">CORRISPONDENCE
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">CORRISPONDENCE
 								</td>
 							</tr>
 							<tr>
 								<td align="right"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 									CAMPIONATURA</td>
 								<td align="center"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 									<#if label.listaEtichettes=='CAMPIONATURA' || label.listaEtichettes=='FREE SAMPLES'>
 										<@filecabinet nstype="image"
 											style="float: left;  width: 5%; height: 5%;"
@@ -228,41 +228,41 @@
 									</#if>
 								</td>
 								<td align="left"
-									style="font-family: Arial, sans-serif; font-size: 6px; border: none;">FREE SAMPLES
+									style="font-family: Arial, sans-serif; font-size: 5px; border: none;">FREE SAMPLES
 								</td>
 							</tr>
 							<tr>
-								<#if label.listaEtichetteTesto??>
+								<#if label.listaEtichetteTesto?? && label.listaEtichetteTesto?trim != "">
 									<#assign etichettaIT = label.listaEtichetteTesto?split("/")[0]?trim>
 									<#assign etichettaENG = label.listaEtichetteTesto?split("/")[1]?trim>
 									<td align="right"
-										style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+										style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 										${etichettaIT}
 									</td>
 									<td align="center"
-										style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+										style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 										<@filecabinet nstype="image"
 											style="float: left;  width: 5%; height: 5%;"
 											src="${testata.checked}" />
 									</td>
 									<td align="left"
-										style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+										style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 										${etichettaENG}
 									</td>
 								<#else>
 									<td align="right"
-										style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+										style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 										<hr style="width: 10mm; margin: auto;">
 										</hr>
 									</td>
 									<td align="center"
-										style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+										style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 										<@filecabinet nstype="image"
 											style="float: left;  width: 5%; height: 5%;"
 											src="${testata.unchecked}" />
 									</td>
 									<td align="left"
-										style="font-family: Arial, sans-serif; font-size: 6px; border: none;">
+										style="font-family: Arial, sans-serif; font-size: 5px; border: none;">
 										<hr style="width: 10mm; margin: auto;">
 										</hr>
 									</td>

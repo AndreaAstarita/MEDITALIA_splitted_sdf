@@ -69,7 +69,7 @@ define(['N/record', 'N/search', 'N/log'], function (record, search, log) {
                 if (messaggiAvviso.length > 0) {
                     var currentMemo = salesOrder.getValue('memo') || '';
                     var newMemo = currentMemo + (currentMemo ? '\n\n' : '') + 'AVVISI GARE:\n' + messaggiAvviso.join('\n');
-                    salesOrder.setValue('memo', newMemo);
+                    salesOrder.setValue('custbody_xxns_alert_gare_multiple', newMemo);
                 }
 
                 var savedId = salesOrder.save({

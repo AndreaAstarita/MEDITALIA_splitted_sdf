@@ -9,7 +9,7 @@
 define(['N/record', 'N/search', 'N/log'], function (record, search, log) {
 
     function afterSubmit(context) {
-        if (context.type !== context.UserEventType.CREATE && context.type !== context.UserEventType.EDIT) {
+        if (context.type !== context.UserEventType.CREATE) {
             return;
         }
 

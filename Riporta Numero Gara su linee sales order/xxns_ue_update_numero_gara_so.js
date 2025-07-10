@@ -96,7 +96,9 @@ define(['N/record', 'N/search', 'N/log'], function (record, search, log) {
                     'AND',
                     ['custrecord_xxns_dbgreferenze', 'anyof', itemId],
                     'AND',
-                    ['custrecord_xxns_prezzounitaoffamount', 'equalto', rate]
+                    ['custrecord_xxns_prezzounitaoffamount', 'equalto', rate],
+                    'AND',
+                    ["custrecord_xxns_finegara","is","F"]
                 ],
                 columns: [
                     'internalid',

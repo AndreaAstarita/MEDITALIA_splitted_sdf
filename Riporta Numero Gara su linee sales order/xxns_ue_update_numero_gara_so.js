@@ -39,20 +39,20 @@ define(['N/record', 'N/search', 'N/log'], function (record, search, log) {
             for (var i = 0; i < lineCount; i++) {
                 var itemId = salesOrder.getSublistValue('item', 'item', i);
                 var rate = salesOrder.getSublistValue('item', 'rate', i);
-                var currentGareValue = salesOrder.getSublistValue('item', 'custcol_xxns_namegarsuso', i);
+                var currentGareValue = salesOrder.getSublistValue('item', 'custcol_xxnsgarelottovaluetre', i);
 
                 if (itemId && rate && !currentGareValue) {
                     var risultato = cercaCorrispondenzaGare(entityId, itemId, rate, tranDate);
 
                     if (risultato.recordTrovati.length === 1) {
-                        salesOrder.setSublistValue('item', 'custcol_xxns_namegarsuso', i, risultato.recordTrovati[0].id);
+                        salesOrder.setSublistValue('item', 'custcol_xxnsgarelottovaluetre', i, risultato.recordTrovati[0].id);
                         aggiornamenti = true;
-                        log.audit('Aggiornamento', 'Linea ' + (i + 1) + ': Impostato custcol_xxns_namegarsuso = ' + risultato.recordTrovati[0].id);
+                        log.audit('Aggiornamento', 'Linea ' + (i + 1) + ': Impostato custcol_xxnsgarelottovaluetre = ' + risultato.recordTrovati[0].id);
 
                     } else if (risultato.recordTrovati.length > 1) {
                         var recordPiuVicino = trovaRecordConDataPiuVicina(risultato.recordTrovati, tranDate);
                         if (recordPiuVicino) {
-                            salesOrder.setSublistValue('item', 'custcol_xxns_namegarsuso', i, recordPiuVicino.id);
+                            salesOrder.setSublistValue('item', 'custcol_xxnsgarelottovaluetre', i, recordPiuVicino.id);
                             aggiornamenti = true;
 
                             var itemName = getItemName(itemId);
@@ -90,22 +90,22 @@ define(['N/record', 'N/search', 'N/log'], function (record, search, log) {
     function cercaCorrispondenzaGare(entityId, itemId, rate) {
         try {
             var searchObj = search.create({
-                type: 'customrecord_xxns_databasegare',
+                type: 'customrecord_xxns_rigagare',
                 filters: [
-                    ['custrecord_xxns_dbgente', 'anyof', entityId],
+                    ['custrecord7', 'anyof', entityId],
                     'AND',
-                    ['custrecord_xxns_dbgreferenze', 'anyof', itemId],
+                    ['custrecord6', 'anyof', itemId],
                     'AND',
-                    ['custrecord_xxns_prezzounitaoffamount', 'equalto', rate],
+                    ['custrecord_xxns_prezzounitariovalue', 'equalto', rate],
                     'AND',
-                    ["custrecord_xxns_finegara","is","F"]
+                    ["custrecord_xxns_bidfinish","is","F"]
                 ],
                 columns: [
                     'internalid',
                     'created',
-                    'custrecord_xxns_dbgente',
-                    'custrecord_xxns_dbgreferenze',
-                    'custrecord_xxns_prezzounitaoffamount'
+                    'custrecord7',
+                    'custrecord6',
+                    'custrecord_xxns_prezzounitariovalue'
                 ]
             });
 

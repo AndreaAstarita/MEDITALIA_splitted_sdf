@@ -289,6 +289,7 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                     });
 
                     if (pathLogo) {
+                        log.debug('pathLogo:', pathLogo);
                         // CREO L'ARRAY DELLE TABELLE DI TESTATA:
                         var arrayElementsHead = [];
                         // ciascun elemento è composto dall'alias e dall'oggetto vero e proprio

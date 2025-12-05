@@ -273,11 +273,11 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
     var advTemplate = file.load({
       id: templateId
     });
-    // log.debug("176", advTemplate.getContents());
+    log.debug("176", advTemplate.getContents());
     var renderer = render.create();
-    // log.debug("179", renderer);
+    log.debug("179", renderer);
     renderer.templateContent = advTemplate.getContents();
-    // log.debug("181", renderer);
+    log.debug("181", renderer);
     for (var i = 0; i < arrayElementsHead.length; i++) {
       // ESEMPIO DI AGGIUNTA CAMPO TESTATA:
       /*
@@ -292,7 +292,7 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
         alias: arrayElementsHead[i].alias,
         data: arrayElementsHead[i].obj
       });
-      // log.debug("196", renderer);
+      log.debug("196", renderer);
     }
 
     for (var j = 0; j < arrayElementsLines.length; j++) {
@@ -303,7 +303,7 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
         data: articoloRec
       }); 
       */
-      // log.debug("addCustomDataSource Data:", arrayElementsLines[j].obj);
+      log.debug("addCustomDataSource Data:", arrayElementsLines[j].obj);
       try {
         renderer.addCustomDataSource({
           format: render.DataSource.OBJECT,
@@ -324,18 +324,18 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
     } catch (e) {
       log.debug("errore renderAsString", e);
     }
-    // log.debug("215", contentXML);
+    log.debug("215", contentXML);
     var fileObj = file.create({
       name: nomeFileOutput, // devo parametrizzarlo!!!
       fileType: file.Type.XMLDOC,
       contents: contentXML
     });
-    // log.debug("218", fileObj);
+    log.debug("218", fileObj);
     var autoFolder = generateFolderFromPath(folderPdf); // definisco il nome della cartella nel file cabinet
 
     fileObj.folder = autoFolder;
     var fileIdTemplateXml = fileObj.save();
-
+    log.debug("Ho creato il file XML del Template Avanzato:", fileIdTemplateXml);
     return fileIdTemplateXml;
 
   } // Fine popola Advanced Template

@@ -11,205 +11,20 @@ define(['N/record', 'N/search'], function(record, search) {
 
     function afterSubmit(context) {
         try {
-            // if (context.type !== context.UserEventType.CREATE) {
-            //     return;
-            // }
+            var currentRecord = context.newRecord;
+            var recordType = currentRecord.type;
+            var recordId = currentRecord.id;
 
-            var invoiceId = context.newRecord.id;
+            log.debug('After Submit - Record Type', recordType);
 
-            var currentRecord = record.load({
-                type: record.Type.INVOICE,
-                id: invoiceId,
-                isDynamic: false
-            });
-
-            var createdFrom = currentRecord.getValue({ fieldId: 'createdfrom' });
-            var lineCount = currentRecord.getLineCount({ sublistId: 'item' });
-
-            log.debug('After Submit - Processing Invoice', 'Lines: ' + lineCount + ', Created From: ' + createdFrom);
-
-            var itemFulfillmentMap = null;
-            if (createdFrom) {
-                itemFulfillmentMap = getItemFulfillmentDataByInventoryNumber(createdFrom);
+            // Gestione per Invoice
+            if (recordType === record.Type.INVOICE) {
+                processInvoice(recordId, context);
             }
-
-            for (var i = 0; i < lineCount; i++) {
-
-                var hasInventoryDetail = currentRecord.getSublistValue({
-                    sublistId: 'item',
-                    fieldId: 'inventorydetailavail',
-                    line: i
-                });
-
-                var matchedDocNumbers = [];
-                var matchedDates = [];
-                var serialLotNumbers = [];
-                var expirationDates = [];
-                var quantities = [];
-
-                if (hasInventoryDetail === 'T' || hasInventoryDetail === true) {
-
-                    var inventoryDetailSubrecord = currentRecord.getSublistSubrecord({
-                        sublistId: 'item',
-                        fieldId: 'inventorydetail',
-                        line: i
-                    });
-
-                    if (inventoryDetailSubrecord) {
-                        var inventoryLineCount = inventoryDetailSubrecord.getLineCount({
-                            sublistId: 'inventoryassignment'
-                        });
-
-                        for (var j = 0; j < inventoryLineCount; j++) {
-
-                            var serialLot = inventoryDetailSubrecord.getSublistText({
-                                sublistId: 'inventoryassignment',
-                                fieldId: 'issueinventorynumber',
-                                line: j
-                            });
-
-                            var expDate = inventoryDetailSubrecord.getSublistValue({
-                                sublistId: 'inventoryassignment',
-                                fieldId: 'expirationdate',
-                                line: j
-                            });
-
-                            var qty = inventoryDetailSubrecord.getSublistValue({
-                                sublistId: 'inventoryassignment',
-                                fieldId: 'quantity',
-                                line: j
-                            });
-
-                            if (serialLot) {
-                                serialLotNumbers.push(serialLot);
-
-                                if (itemFulfillmentMap && itemFulfillmentMap[serialLot]) {
-                                    itemFulfillmentMap[serialLot].forEach(function(entry) {
-
-                                        if (matchedDocNumbers.indexOf(entry.doc) === -1) {
-                                            matchedDocNumbers.push(entry.doc);
-                                        }
-
-                                        matchedDates.push(formatDate(entry.date));
-                                    });
-                                }
-                            }
-
-                            if (expDate) {
-                                expirationDates.push(formatDate(expDate));
-                            }
-
-                            if (qty) {
-                                quantities.push(qty);
-                            }
-                        }
-
-                        currentRecord.setSublistValue({
-                            sublistId: 'item',
-                            fieldId: 'custcolxxns_inv_detail_serial_lot_num',
-                            line: i,
-                            value: serialLotNumbers.join('\n')
-                        });
-
-                        currentRecord.setSublistValue({
-                            sublistId: 'item',
-                            fieldId: 'custcolxxns_inv_detail_exp_date',
-                            line: i,
-                            value: expirationDates.join('\n')
-                        });
-
-                        currentRecord.setSublistValue({
-                            sublistId: 'item',
-                            fieldId: 'custcol_xxns_inv_detail_quantity',
-                            line: i,
-                            value: quantities.join('\n')
-                        });
-
-                        if (itemFulfillmentMap && matchedDocNumbers.length > 0) {
-                            currentRecord.setSublistValue({
-                                sublistId: 'item',
-                                fieldId: 'custcol_xxns_inventory_detail_if',
-                                line: i,
-                                value: matchedDocNumbers.join('\n')
-                            });
-
-                            currentRecord.setSublistValue({
-                                sublistId: 'item',
-                                fieldId: 'custcol_xxns_inventory_detail_if_tran',
-                                line: i,
-                                value: matchedDates.join('\n')
-                            });
-
-                        } else {
-                            currentRecord.setSublistValue({
-                                sublistId: 'item',
-                                fieldId: 'custcol_xxns_inventory_detail_if',
-                                line: i,
-                                value: ''
-                            });
-
-                            currentRecord.setSublistValue({
-                                sublistId: 'item',
-                                fieldId: 'custcol_xxns_inventory_detail_if_tran',
-                                line: i,
-                                value: ''
-                            });
-                        }
-
-                    }
-
-                } else {
-                    currentRecord.setSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'custcolxxns_inv_detail_serial_lot_num',
-                        line: i,
-                        value: ''
-                    });
-
-                    currentRecord.setSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'custcolxxns_inv_detail_exp_date',
-                        line: i,
-                        value: ''
-                    });
-
-                    currentRecord.setSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'custcol_xxns_inv_detail_quantity',
-                        line: i,
-                        value: ''
-                    });
-
-                    currentRecord.setSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'custcol_xxns_inventory_detail_if',
-                        line: i,
-                        value: ''
-                    });
-
-                    currentRecord.setSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'custcol_xxns_inventory_detail_if_tran',
-                        line: i,
-                        value: ''
-                    });
-                }
-            }
-
-            currentRecord.save();
-
-            if (createdFrom) {
-                var itemFulfillmentIds = getItemFulfillmentIds(createdFrom);
-
-                itemFulfillmentIds.forEach(function(ifId) {
-                    record.submitFields({
-                        type: record.Type.ITEM_FULFILLMENT,
-                        id: ifId,
-                        values: {
-                            'custbody_xxns_ifassociatoinvoice': true
-                        }
-                    });
-                });
+            
+            // Gestione per Item Fulfillment
+            if (recordType === record.Type.ITEM_FULFILLMENT) {
+                processItemFulfillment(recordId, context);
             }
 
         } catch (e) {
@@ -217,7 +32,233 @@ define(['N/record', 'N/search'], function(record, search) {
         }
     }
 
-    // --- SUPPORT FUNCTIONS ---
+    // --- FUNZIONI PRINCIPALI ---
+
+    function processInvoice(invoiceId, context) {
+        var currentRecord = record.load({
+            type: record.Type.INVOICE,
+            id: invoiceId,
+            isDynamic: false
+        });
+
+        var createdFrom = currentRecord.getValue({ fieldId: 'createdfrom' });
+        var lineCount = currentRecord.getLineCount({ sublistId: 'item' });
+
+        log.debug('Processing Invoice', 'Lines: ' + lineCount + ', Created From: ' + createdFrom);
+
+        var itemFulfillmentMap = null;
+        if (createdFrom) {
+            itemFulfillmentMap = getItemFulfillmentDataByInventoryNumber(createdFrom);
+        }
+
+        for (var i = 0; i < lineCount; i++) {
+            processInventoryDetailLine(currentRecord, i, itemFulfillmentMap);
+        }
+
+        currentRecord.save();
+
+        if (createdFrom) {
+            var itemFulfillmentIds = getItemFulfillmentIds(createdFrom);
+
+            itemFulfillmentIds.forEach(function(ifId) {
+                record.submitFields({
+                    type: record.Type.ITEM_FULFILLMENT,
+                    id: ifId,
+                    values: {
+                        'custbody_xxns_ifassociatoinvoice': true
+                    }
+                });
+            });
+        }
+    }
+
+    function processItemFulfillment(fulfillmentId, context) {
+        var currentRecord = record.load({
+            type: record.Type.ITEM_FULFILLMENT,
+            id: fulfillmentId,
+            isDynamic: false
+        });
+
+        var createdFrom = currentRecord.getValue({ fieldId: 'createdfrom' });
+        var lineCount = currentRecord.getLineCount({ sublistId: 'item' });
+
+        log.debug('Processing Item Fulfillment', 'Lines: ' + lineCount + ', Created From: ' + createdFrom);
+
+        for (var i = 0; i < lineCount; i++) {
+            processInventoryDetailLine(currentRecord, i, null);
+        }
+
+        currentRecord.save();
+    }
+
+    function processInventoryDetailLine(currentRecord, lineIndex, itemFulfillmentMap) {
+        var hasInventoryDetail = currentRecord.getSublistValue({
+            sublistId: 'item',
+            fieldId: 'inventorydetailavail',
+            line: lineIndex
+        });
+
+        var matchedDocNumbers = [];
+        var matchedDates = [];
+        var serialLotNumbers = [];
+        var expirationDates = [];
+        var quantities = [];
+
+        if (hasInventoryDetail === 'T' || hasInventoryDetail === true) {
+
+            var inventoryDetailSubrecord = currentRecord.getSublistSubrecord({
+                sublistId: 'item',
+                fieldId: 'inventorydetail',
+                line: lineIndex
+            });
+
+            if (inventoryDetailSubrecord) {
+                var inventoryLineCount = inventoryDetailSubrecord.getLineCount({
+                    sublistId: 'inventoryassignment'
+                });
+
+                for (var j = 0; j < inventoryLineCount; j++) {
+
+                    var serialLot = inventoryDetailSubrecord.getSublistText({
+                        sublistId: 'inventoryassignment',
+                        fieldId: 'issueinventorynumber',
+                        line: j
+                    });
+
+                    var expDate = inventoryDetailSubrecord.getSublistValue({
+                        sublistId: 'inventoryassignment',
+                        fieldId: 'expirationdate',
+                        line: j
+                    });
+
+                    var qty = inventoryDetailSubrecord.getSublistValue({
+                        sublistId: 'inventoryassignment',
+                        fieldId: 'quantity',
+                        line: j
+                    });
+
+                    if (serialLot) {
+                        serialLotNumbers.push(serialLot);
+
+                        if (itemFulfillmentMap && itemFulfillmentMap[serialLot]) {
+                            itemFulfillmentMap[serialLot].forEach(function(entry) {
+
+                                if (matchedDocNumbers.indexOf(entry.doc) === -1) {
+                                    matchedDocNumbers.push(entry.doc);
+                                }
+
+                                matchedDates.push(formatDate(entry.date));
+                            });
+                        }
+                    }
+
+                    if (expDate) {
+                        expirationDates.push(formatDate(expDate));
+                    }
+
+                    if (qty) {
+                        quantities.push(qty);
+                    }
+                }
+
+                // Imposta i valori per le colonne custom
+                currentRecord.setSublistValue({
+                    sublistId: 'item',
+                    fieldId: 'custcolxxns_inv_detail_serial_lot_num',
+                    line: lineIndex,
+                    value: serialLotNumbers.join('\n')
+                });
+
+                currentRecord.setSublistValue({
+                    sublistId: 'item',
+                    fieldId: 'custcolxxns_inv_detail_exp_date',
+                    line: lineIndex,
+                    value: expirationDates.join('\n')
+                });
+
+                currentRecord.setSublistValue({
+                    sublistId: 'item',
+                    fieldId: 'custcol_xxns_inv_detail_quantity',
+                    line: lineIndex,
+                    value: quantities.join('\n')
+                });
+
+                if (itemFulfillmentMap && matchedDocNumbers.length > 0) {
+                    currentRecord.setSublistValue({
+                        sublistId: 'item',
+                        fieldId: 'custcol_xxns_inventory_detail_if',
+                        line: lineIndex,
+                        value: matchedDocNumbers.join('\n')
+                    });
+
+                    currentRecord.setSublistValue({
+                        sublistId: 'item',
+                        fieldId: 'custcol_xxns_inventory_detail_if_tran',
+                        line: lineIndex,
+                        value: matchedDates.join('\n')
+                    });
+
+                } else {
+                    currentRecord.setSublistValue({
+                        sublistId: 'item',
+                        fieldId: 'custcol_xxns_inventory_detail_if',
+                        line: lineIndex,
+                        value: ''
+                    });
+
+                    currentRecord.setSublistValue({
+                        sublistId: 'item',
+                        fieldId: 'custcol_xxns_inventory_detail_if_tran',
+                        line: lineIndex,
+                        value: ''
+                    });
+                }
+            }
+
+        } else {
+            // Pulisci i campi se non ci sono dettagli inventario
+            clearInventoryDetailFields(currentRecord, lineIndex);
+        }
+    }
+
+    function clearInventoryDetailFields(currentRecord, lineIndex) {
+        currentRecord.setSublistValue({
+            sublistId: 'item',
+            fieldId: 'custcolxxns_inv_detail_serial_lot_num',
+            line: lineIndex,
+            value: ''
+        });
+
+        currentRecord.setSublistValue({
+            sublistId: 'item',
+            fieldId: 'custcolxxns_inv_detail_exp_date',
+            line: lineIndex,
+            value: ''
+        });
+
+        currentRecord.setSublistValue({
+            sublistId: 'item',
+            fieldId: 'custcol_xxns_inv_detail_quantity',
+            line: lineIndex,
+            value: ''
+        });
+
+        currentRecord.setSublistValue({
+            sublistId: 'item',
+            fieldId: 'custcol_xxns_inventory_detail_if',
+            line: lineIndex,
+            value: ''
+        });
+
+        currentRecord.setSublistValue({
+            sublistId: 'item',
+            fieldId: 'custcol_xxns_inventory_detail_if_tran',
+            line: lineIndex,
+            value: ''
+        });
+    }
+
+    // --- FUNZIONI DI SUPPORTO ---
 
     function getItemFulfillmentDataByInventoryNumber(createdFromId) {
         var inventoryNumberMap = {};
@@ -258,7 +299,7 @@ define(['N/record', 'N/search'], function(record, search) {
         } catch (e) {
             log.error('Error in getItemFulfillmentDataByInventoryNumber', e.toString());
         }
-
+        log.debug("inventoryNumberMap",inventoryNumberMap)
         return inventoryNumberMap;
     }
 

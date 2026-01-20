@@ -35,11 +35,7 @@ define(['N/record', 'N/search'], function(record, search) {
     // --- FUNZIONI PRINCIPALI ---
 
     function processInvoice(invoiceId, context) {
-        var currentRecord = record.load({
-            type: record.Type.INVOICE,
-            id: invoiceId,
-            isDynamic: false
-        });
+        var currentRecord = context.newRecord;
 
         var createdFrom = currentRecord.getValue({ fieldId: 'createdfrom' });
         var lineCount = currentRecord.getLineCount({ sublistId: 'item' });
@@ -48,14 +44,23 @@ define(['N/record', 'N/search'], function(record, search) {
 
         var itemFulfillmentMap = null;
         if (createdFrom) {
-            itemFulfillmentMap = getItemFulfillmentDataByInventoryNumber(createdFrom);
+            itemFulfillmentMap = getItemFulfillmentDataByInventoryNumber(createdFromId);
+            log.debug('ItemFulfillmentMap Keys', Object.keys(itemFulfillmentMap).join(', '));
         }
+
+        var editableRecord = record.load({
+            type: record.Type.INVOICE,
+            id: invoiceId,
+            isDynamic: true
+        });
 
         for (var i = 0; i < lineCount; i++) {
-            processInventoryDetailLine(currentRecord, i, itemFulfillmentMap);
+            processInventoryDetailLine(editableRecord, i, itemFulfillmentMap);
         }
 
-        currentRecord.save();
+        log.audit('Saving Invoice', 'Invoice ID: ' + invoiceId);
+        editableRecord.save();
+        log.audit('Invoice Saved Successfully', 'Invoice ID: ' + invoiceId);
 
         if (createdFrom) {
             var itemFulfillmentIds = getItemFulfillmentIds(createdFrom);
@@ -76,7 +81,7 @@ define(['N/record', 'N/search'], function(record, search) {
         var currentRecord = record.load({
             type: record.Type.ITEM_FULFILLMENT,
             id: fulfillmentId,
-            isDynamic: false
+            isDynamic: true
         });
 
         var createdFrom = currentRecord.getValue({ fieldId: 'createdfrom' });
@@ -92,11 +97,17 @@ define(['N/record', 'N/search'], function(record, search) {
     }
 
     function processInventoryDetailLine(currentRecord, lineIndex, itemFulfillmentMap) {
-        var hasInventoryDetail = currentRecord.getSublistValue({
+        currentRecord.selectLine({
             sublistId: 'item',
-            fieldId: 'inventorydetailavail',
             line: lineIndex
         });
+
+        var hasInventoryDetail = currentRecord.getCurrentSublistValue({
+            sublistId: 'item',
+            fieldId: 'inventorydetailavail'
+        });
+
+        log.debug('Processing Line ' + lineIndex, 'Has Inventory Detail: ' + hasInventoryDetail);
 
         var matchedDocNumbers = [];
         var matchedDates = [];
@@ -106,50 +117,55 @@ define(['N/record', 'N/search'], function(record, search) {
 
         if (hasInventoryDetail === 'T' || hasInventoryDetail === true) {
 
-            var inventoryDetailSubrecord = currentRecord.getSublistSubrecord({
+            var inventoryDetailSubrecord = currentRecord.getCurrentSublistSubrecord({
                 sublistId: 'item',
-                fieldId: 'inventorydetail',
-                line: lineIndex
+                fieldId: 'inventorydetail'
             });
+
+            log.debug("inventoryDetailSubrecord", inventoryDetailSubrecord)
 
             if (inventoryDetailSubrecord) {
                 var inventoryLineCount = inventoryDetailSubrecord.getLineCount({
                     sublistId: 'inventoryassignment'
                 });
 
+                log.debug('Line ' + lineIndex, 'Inventory Assignment Count: ' + inventoryLineCount);
+
                 for (var j = 0; j < inventoryLineCount; j++) {
 
-                    var serialLot = inventoryDetailSubrecord.getSublistText({
+                    inventoryDetailSubrecord.selectLine({
                         sublistId: 'inventoryassignment',
-                        fieldId: 'issueinventorynumber',
                         line: j
                     });
 
-                    var expDate = inventoryDetailSubrecord.getSublistValue({
+                    var serialLotId = inventoryDetailSubrecord.getCurrentSublistValue({
                         sublistId: 'inventoryassignment',
-                        fieldId: 'expirationdate',
-                        line: j
+                        fieldId: 'issueinventorynumber'
                     });
 
-                    var qty = inventoryDetailSubrecord.getSublistValue({
+                    var serialLotText = inventoryDetailSubrecord.getCurrentSublistText({
                         sublistId: 'inventoryassignment',
-                        fieldId: 'quantity',
-                        line: j
+                        fieldId: 'issueinventorynumber'
                     });
 
-                    if (serialLot) {
-                        serialLotNumbers.push(serialLot);
+                    var expDate = inventoryDetailSubrecord.getCurrentSublistValue({
+                        sublistId: 'inventoryassignment',
+                        fieldId: 'expirationdate'
+                    });
 
-                        if (itemFulfillmentMap && itemFulfillmentMap[serialLot]) {
-                            itemFulfillmentMap[serialLot].forEach(function(entry) {
+                    var qty = inventoryDetailSubrecord.getCurrentSublistValue({
+                        sublistId: 'inventoryassignment',
+                        fieldId: 'quantity'
+                    });
 
-                                if (matchedDocNumbers.indexOf(entry.doc) === -1) {
-                                    matchedDocNumbers.push(entry.doc);
-                                }
+                    log.debug('Inventory Assignment ' + j, 
+                        'SerialLotId: ' + serialLotId + 
+                        ', SerialLotText: ' + serialLotText + 
+                        ', Qty: ' + qty);
 
-                                matchedDates.push(formatDate(entry.date));
-                            });
-                        }
+                    // Aggiungi i dati base trovati nell'inventory detail
+                    if (serialLotText) {
+                        serialLotNumbers.push(serialLotText);
                     }
 
                     if (expDate) {
@@ -157,103 +173,145 @@ define(['N/record', 'N/search'], function(record, search) {
                     }
 
                     if (qty) {
-                        quantities.push(qty);
+                        quantities.push(String(qty));
+                    }
+
+                    // Match con la mappa solo per IF e date transazione
+                    if (serialLotId && itemFulfillmentMap) {
+                        var serialLotKey = String(serialLotId);
+                        
+                        log.debug('Checking Map', 'Looking for key: ' + serialLotKey + 
+                            ', Map has key: ' + itemFulfillmentMap.hasOwnProperty(serialLotKey));
+
+                        if (itemFulfillmentMap[serialLotKey]) {
+                            itemFulfillmentMap[serialLotKey].forEach(function(entry) {
+                                if (matchedDocNumbers.indexOf(entry.doc) === -1) {
+                                    matchedDocNumbers.push(entry.doc);
+                                }
+                                matchedDates.push(formatDate(entry.date));
+                            });
+                            
+                            log.debug('Match Found', 'For ' + serialLotKey + ': ' + 
+                                JSON.stringify(itemFulfillmentMap[serialLotKey]));
+                        } else {
+                            log.debug('No Match', 'Key ' + serialLotKey + ' not found in map');
+                        }
                     }
                 }
 
+                log.debug('Line ' + lineIndex + ' - Data to Set', 
+                    'Serial/Lots: [' + serialLotNumbers.join(', ') + '], ' +
+                    'Quantities: [' + quantities.join(', ') + '], ' +
+                    'Exp Dates: [' + expirationDates.join(', ') + '], ' +
+                    'Doc Numbers: [' + matchedDocNumbers.join(', ') + ']');
+
                 // Imposta i valori per le colonne custom
-                currentRecord.setSublistValue({
-                    sublistId: 'item',
-                    fieldId: 'custcolxxns_inv_detail_serial_lot_num',
-                    line: lineIndex,
-                    value: serialLotNumbers.join('\n')
-                });
+                try {
+                    var serialLotValue = serialLotNumbers.join('\n');
+                    log.debug('Setting Serial/Lot', 'Line: ' + lineIndex + ', Value: "' + serialLotValue + '"');
+                    currentRecord.setCurrentSublistValue({
+                        sublistId: 'item',
+                        fieldId: 'custcolxxns_inv_detail_serial_lot_num',
+                        value: serialLotValue
+                    });
+                    log.audit('Serial/Lot Set Successfully', 'Line: ' + lineIndex);
+                } catch (e) {
+                    log.error('Error Setting Serial/Lot', 'Line: ' + lineIndex + ', Error: ' + e.toString());
+                }
 
-                currentRecord.setSublistValue({
-                    sublistId: 'item',
-                    fieldId: 'custcolxxns_inv_detail_exp_date',
-                    line: lineIndex,
-                    value: expirationDates.join('\n')
-                });
+                try {
+                    var expDateValue = expirationDates.join('\n');
+                    log.debug('Setting Exp Date', 'Line: ' + lineIndex + ', Value: "' + expDateValue + '"');
+                    currentRecord.setCurrentSublistValue({
+                        sublistId: 'item',
+                        fieldId: 'custcolxxns_inv_detail_exp_date',
+                        value: expDateValue
+                    });
+                    log.audit('Exp Date Set Successfully', 'Line: ' + lineIndex);
+                } catch (e) {
+                    log.error('Error Setting Exp Date', 'Line: ' + lineIndex + ', Error: ' + e.toString());
+                }
 
-                currentRecord.setSublistValue({
-                    sublistId: 'item',
-                    fieldId: 'custcol_xxns_inv_detail_quantity',
-                    line: lineIndex,
-                    value: quantities.join('\n')
-                });
+                try {
+                    var qtyValue = quantities.join('\n');
+                    log.debug('Setting Quantity', 'Line: ' + lineIndex + ', Value: "' + qtyValue + '"');
+                    currentRecord.setCurrentSublistValue({
+                        sublistId: 'item',
+                        fieldId: 'custcol_xxns_inv_detail_quantity',
+                        value: qtyValue
+                    });
+                    log.audit('Quantity Set Successfully', 'Line: ' + lineIndex);
+                } catch (e) {
+                    log.error('Error Setting Quantity', 'Line: ' + lineIndex + ', Error: ' + e.toString());
+                }
 
-                if (itemFulfillmentMap && matchedDocNumbers.length > 0) {
-                    currentRecord.setSublistValue({
+                // MODIFICA CRITICA: Imposta SEMPRE i campi IF, anche se vuoti
+                // Questo assicura che valori obsoleti vengano rimossi
+                try {
+                    var docValue = matchedDocNumbers.length > 0 ? matchedDocNumbers.join('\n') : '';
+                    log.debug('Setting IF Doc Numbers', 'Line: ' + lineIndex + ', Value: "' + docValue + '"');
+                    currentRecord.setCurrentSublistValue({
                         sublistId: 'item',
                         fieldId: 'custcol_xxns_inventory_detail_if',
-                        line: lineIndex,
-                        value: matchedDocNumbers.join('\n')
+                        value: docValue
                     });
+                    log.audit('IF Doc Numbers Set Successfully', 'Line: ' + lineIndex);
+                } catch (e) {
+                    log.error('Error Setting IF Doc Numbers', 'Line: ' + lineIndex + ', Error: ' + e.toString());
+                }
 
-                    currentRecord.setSublistValue({
+                try {
+                    var dateValue = matchedDates.length > 0 ? matchedDates.join('\n') : '';
+                    log.debug('Setting IF Dates', 'Line: ' + lineIndex + ', Value: "' + dateValue + '"');
+                    currentRecord.setCurrentSublistValue({
                         sublistId: 'item',
                         fieldId: 'custcol_xxns_inventory_detail_if_tran',
-                        line: lineIndex,
-                        value: matchedDates.join('\n')
+                        value: dateValue
                     });
-
-                } else {
-                    currentRecord.setSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'custcol_xxns_inventory_detail_if',
-                        line: lineIndex,
-                        value: ''
-                    });
-
-                    currentRecord.setSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'custcol_xxns_inventory_detail_if_tran',
-                        line: lineIndex,
-                        value: ''
-                    });
+                    log.audit('IF Dates Set Successfully', 'Line: ' + lineIndex);
+                } catch (e) {
+                    log.error('Error Setting IF Dates', 'Line: ' + lineIndex + ', Error: ' + e.toString());
                 }
             }
 
         } else {
-            // Pulisci i campi se non ci sono dettagli inventario
+            log.debug('Line ' + lineIndex, 'No inventory detail - clearing fields');
             clearInventoryDetailFields(currentRecord, lineIndex);
         }
+
+        currentRecord.commitLine({
+            sublistId: 'item'
+        });
     }
 
     function clearInventoryDetailFields(currentRecord, lineIndex) {
-        currentRecord.setSublistValue({
+        currentRecord.setCurrentSublistValue({
             sublistId: 'item',
             fieldId: 'custcolxxns_inv_detail_serial_lot_num',
-            line: lineIndex,
             value: ''
         });
 
-        currentRecord.setSublistValue({
+        currentRecord.setCurrentSublistValue({
             sublistId: 'item',
             fieldId: 'custcolxxns_inv_detail_exp_date',
-            line: lineIndex,
             value: ''
         });
 
-        currentRecord.setSublistValue({
+        currentRecord.setCurrentSublistValue({
             sublistId: 'item',
             fieldId: 'custcol_xxns_inv_detail_quantity',
-            line: lineIndex,
             value: ''
         });
 
-        currentRecord.setSublistValue({
+        currentRecord.setCurrentSublistValue({
             sublistId: 'item',
             fieldId: 'custcol_xxns_inventory_detail_if',
-            line: lineIndex,
             value: ''
         });
 
-        currentRecord.setSublistValue({
+        currentRecord.setCurrentSublistValue({
             sublistId: 'item',
             fieldId: 'custcol_xxns_inventory_detail_if_tran',
-            line: lineIndex,
             value: ''
         });
     }
@@ -278,18 +336,22 @@ define(['N/record', 'N/search'], function(record, search) {
             }));
 
             customSearch.run().each(function(result) {
+                var inventoryNumberId = result.getValue({ name: 'inventorynumber' });
                 var inventoryNumberText = result.getText({ name: 'inventorynumber' });
                 var docNumber = result.getValue({ name: 'tranid', join: 'transaction' });
                 var tranDate = result.getValue({ name: 'trandate', join: 'transaction' });
 
-                if (inventoryNumberText && docNumber) {
-                    if (!inventoryNumberMap[inventoryNumberText]) {
-                        inventoryNumberMap[inventoryNumberText] = [];
+                var mapKey = String(inventoryNumberId);
+
+                if (inventoryNumberId && docNumber) {
+                    if (!inventoryNumberMap[mapKey]) {
+                        inventoryNumberMap[mapKey] = [];
                     }
 
-                    inventoryNumberMap[inventoryNumberText].push({
+                    inventoryNumberMap[mapKey].push({
                         doc: docNumber,
-                        date: tranDate
+                        date: tranDate,
+                        text: inventoryNumberText
                     });
                 }
 
@@ -299,7 +361,8 @@ define(['N/record', 'N/search'], function(record, search) {
         } catch (e) {
             log.error('Error in getItemFulfillmentDataByInventoryNumber', e.toString());
         }
-        log.debug("inventoryNumberMap",inventoryNumberMap)
+        
+        log.debug("inventoryNumberMap", JSON.stringify(inventoryNumberMap));
         return inventoryNumberMap;
     }
 
